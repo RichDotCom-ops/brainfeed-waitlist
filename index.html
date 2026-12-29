@@ -141,9 +141,13 @@
       <div class="join" id="join">
         <h3>Join the waitlist</h3>
         <p>Apple is reviewing the app right now. Join and you get the download link the day it drops.</p>
-        <form id="waitlistForm" novalidate>
-          <input type="text" id="fName" placeholder="Your name (optional)" autocomplete="name">
-          <input type="email" id="fEmail" placeholder="Your email" autocomplete="email" required>
+        <form id="waitlistForm" method="POST" action="https://formsubmit.co/hassenbulids@gmail.com">
+          <input type="text" name="name" id="fName" placeholder="Your name (optional)" autocomplete="name">
+          <input type="email" name="email" id="fEmail" placeholder="Your email" autocomplete="email" required>
+          <input type="hidden" name="_subject" value="New Brainfeed waitlist signup">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://richdotcom-ops.github.io/brainfeed-waitlist/?joined=1#join">
           <button type="submit" id="fBtn">Count me in</button>
           <div class="msg" id="fMsg"></div>
         </form>
@@ -213,9 +217,13 @@
       <div class="join">
         <h3>Join the waitlist</h3>
         <p>One email on launch day. That is the whole deal.</p>
-        <form class="waitlistForm2" novalidate>
-          <input type="text" class="fName2" placeholder="Your name (optional)" autocomplete="name">
-          <input type="email" class="fEmail2" placeholder="Your email" autocomplete="email" required>
+        <form class="waitlistForm2" method="POST" action="https://formsubmit.co/hassenbulids@gmail.com">
+          <input type="text" name="name" class="fName2" placeholder="Your name (optional)" autocomplete="name">
+          <input type="email" name="email" class="fEmail2" placeholder="Your email" autocomplete="email" required>
+          <input type="hidden" name="_subject" value="New Brainfeed waitlist signup">
+          <input type="hidden" name="_template" value="table">
+          <input type="hidden" name="_captcha" value="false">
+          <input type="hidden" name="_next" value="https://richdotcom-ops.github.io/brainfeed-waitlist/?joined=1#join">
           <button type="submit">Count me in</button>
           <div class="msg msg2"></div>
         </form>
@@ -242,42 +250,16 @@
   }, {threshold:.12});
   document.querySelectorAll('.reveal').forEach(function(el){ io.observe(el); });
 
-  // Waitlist submit (both forms share this)
-  function handleJoin(form, nameEl, emailEl, btn, msg){
-    form.addEventListener('submit', function(ev){
-      ev.preventDefault();
-      var email = (emailEl.value || '').trim();
-      msg.className = 'msg'; msg.textContent = '';
-      if(!email || email.indexOf('@') < 1 || email.indexOf('.') < 0){
-        msg.className = 'msg err'; msg.textContent = 'Please enter a real email so we can send your link.';
-        emailEl.focus(); return;
-      }
-      btn.disabled = true; btn.textContent = 'Joining…';
-      var data = new FormData();
-      data.append('email', email);
-      data.append('name', (nameEl.value || '').trim());
-      data.append('_subject', 'New Brainfeed waitlist signup');
-      data.append('_template', 'table');
-      data.append('_captcha', 'false');
-      fetch('https://formsubmit.co/ajax/hassenbulids@gmail.com', {
-        method:'POST', body:data, headers:{'Accept':'application/json'}
-      }).then(function(r){ return r.json(); }).then(function(){
-        msg.className = 'msg ok';
-        msg.textContent = "You're on the list! Watch your inbox on launch day.";
-        form.reset(); btn.textContent = "You're in ✓";
-      }).catch(function(){
-        msg.className = 'msg err';
-        msg.textContent = 'Something went wrong — please try again in a minute.';
-        btn.disabled = false; btn.textContent = 'Count me in';
-      });
-    });
+  // After a successful join, FormSubmit sends the visitor back with ?joined=1
+  if (new URLSearchParams(location.search).get('joined') === '1') {
+    var m = document.getElementById('fMsg');
+    if (m) {
+      m.className = 'msg ok';
+      m.textContent = "You're on the list! Watch your inbox on launch day.";
+    }
+    var b = document.getElementById('fBtn');
+    if (b) b.textContent = "You're in ✓";
   }
-  handleJoin(document.getElementById('waitlistForm'),
-    document.getElementById('fName'), document.getElementById('fEmail'),
-    document.getElementById('fBtn'), document.getElementById('fMsg'));
-  handleJoin(document.querySelector('.waitlistForm2'),
-    document.querySelector('.fName2'), document.querySelector('.fEmail2'),
-    document.querySelector('.waitlistForm2 button'), document.querySelector('.msg2'));
 </script>
 </body>
 </html>
